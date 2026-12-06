@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/pet.dart';
 import '../../../domain/models/pet_status.dart';
 import '../../../domain/rules/game_rules.dart';
+import 'pet_avatar.dart';
 
 class PetStatusCard extends StatelessWidget {
   const PetStatusCard({
@@ -88,6 +89,12 @@ class PetStatusCard extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 14),
+              PetAvatar(
+                stage: pet.stage,
+                status: pet.status,
+                isOnExpedition: isOnExpedition,
+              ),
             const SizedBox(height: 12),
             Row(
               children: [
