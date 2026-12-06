@@ -10,22 +10,18 @@ import '../../rules/messages.dart';
 
 class AdvanceTimeUseCase {
   AdvanceTimeUseCase({
-    required PetRepository petRepository,
-    required GameClockRepository clockRepository,
-    required WalletRepository walletRepository,
-    required ExpeditionRepository expeditionRepository,
-    Future<void> Function()? onEvaluateAchievements,
-  })  : _petRepository = petRepository,
-        _clockRepository = clockRepository,
-        _walletRepository = walletRepository,
-        _expeditionRepository = expeditionRepository,
-        _onEvaluateAchievements = onEvaluateAchievements;
+    required this.petRepository,
+    required this.clockRepository,
+    required this.walletRepository,
+    required this.expeditionRepository,
+    this.onEvaluateAchievements,
+  });
 
-  final PetRepository _petRepository;
-  final GameClockRepository _clockRepository;
-  final WalletRepository _walletRepository;
-  final ExpeditionRepository _expeditionRepository;
-  final Future<void> Function()? _onEvaluateAchievements;
+  final PetRepository petRepository;
+  final GameClockRepository clockRepository;
+  final WalletRepository walletRepository;
+  final ExpeditionRepository expeditionRepository;
+  final Future<void> Function()? onEvaluateAchievements;
 
   Future<ActionResult<List<String>>> execute({
     int hours = GameRules.skipHours,
@@ -34,12 +30,11 @@ class AdvanceTimeUseCase {
     final runawayMessages = <String>[];
 
     for (var i = 0; i < hours; i++) {
-      final newHour = await _clockRepository.advanceOneHour();
-
+      final newHour = await clockRepository.advanceOneHour();
       final survivingPets = <Pet>[];
 
-      for (final pet in _petRepository.pets) {
-        final onExpedition = _expeditionRepository.isPetOnExpedition(pet.id);
+      for (final pet in petRepository.pets) {
+        final onExpedition = expeditionRepository.isPetOnExpedition(pet.id);
         final isSleeping = pet.id == sleepingPetId;
 
         final statUpdatedPet = _applyHourlyStats(
@@ -60,18 +55,18 @@ class AdvanceTimeUseCase {
         }
       }
 
-      await _petRepository.updateAllPets(survivingPets);
+      await petRepository.updateAllPets(survivingPets);
 
       if (newHour > 0 && newHour % GameRules.hoursPerDay == 0) {
-        await _walletRepository.addTransaction(
+        await walletRepository.addTransaction(
           hour: newHour,
           amount: GameRules.dailyAllowanceCoins,
           description: AppMessages.txAllowance,
         );
       }
 
-      await _expeditionRepository.completeFinishedExpeditions(newHour);
-      await _onEvaluateAchievements?.call();
+      await expeditionRepository.completeFinishedExpeditions(newHour);
+      await onEvaluateAchievements?.call();
     }
 
     return ActionSuccess(runawayMessages);
