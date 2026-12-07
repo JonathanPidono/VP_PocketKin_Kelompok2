@@ -8,8 +8,12 @@ import '../../rules/game_rules.dart';
 import '../../rules/messages.dart';
 
 class BuyItemUseCase {
-  BuyItemUseCase({required ShopRepository shopRepository, required InventoryRepository inventoryRepository, required WalletRepository walletRepository, required GameClockRepository gameClockRepository,})  
-  : _shopRepository = shopRepository, _inventoryRepository = inventoryRepository, _walletRepository = walletRepository, _gameClockRepository = gameClockRepository;
+  BuyItemUseCase({
+    required this._shopRepository,
+    required this._inventoryRepository,
+    required this._walletRepository,
+    required this._gameClockRepository,
+  });
 
   final ShopRepository _shopRepository;
   final InventoryRepository _inventoryRepository;

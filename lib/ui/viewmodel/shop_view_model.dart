@@ -13,23 +13,18 @@ import '../../domain/usecases/shop/sell_item_use_case.dart';
 
 class ShopViewModel extends ChangeNotifier {
   ShopViewModel({
-    required ShopRepository shopRepository,
-    required InventoryRepository inventoryRepository,
-    required WalletRepository walletRepository,
-    required GameClockRepository gameClockRepository,
-    required BuyItemUseCase buyItemUseCase,
-    required SellItemUseCase sellItemUseCase,
-  })  : _shopRepository = shopRepository,
-        _inventoryRepository = inventoryRepository,
-        _walletRepository = walletRepository,
-        _gameClockRepository = gameClockRepository,
-        _buyItemUseCase = buyItemUseCase,
-        _sellItemUseCase = sellItemUseCase {
+    required this._shopRepository,
+    required this._inventoryRepository,
+    required this._walletRepository,
+    required this._gameClockRepository,
+    required this._buyItemUseCase,
+    required this._sellItemUseCase,
+  }) {
     _inventoryRepository.addListener(_onDependencyChanged);
     _walletRepository.addListener(_onDependencyChanged);
     _gameClockRepository.addListener(_onDependencyChanged);
   }
-
+  
   final ShopRepository _shopRepository;
   final InventoryRepository _inventoryRepository;
   final WalletRepository _walletRepository;
