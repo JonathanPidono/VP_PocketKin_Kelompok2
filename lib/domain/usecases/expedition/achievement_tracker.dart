@@ -37,17 +37,23 @@ class AchievementTracker {
     }
   }
 
-  Future<void> onFeedSuccess({
-    required Pet petAfterFeed,
-    required bool usedObatOnSickPet,
-  }) async {
+  Future<void> onFeedCompleted({required bool curedSickPet}) async {
     await _unlockAndReward(AchievementId.sahabatPertama);
 
-    if (usedObatOnSickPet && petAfterFeed.status != PetStatus.sakit) {
+    if (curedSickPet) {
       await _unlockAndReward(AchievementId.dokterHewan);
     }
 
     await _evaluateTumbuhDewasa();
+  }
+
+  Future<void> onFeedSuccess({
+    required Pet petAfterFeed,
+    required bool usedObatOnSickPet,
+  }) async {
+    await onFeedCompleted(
+      curedSickPet: usedObatOnSickPet && petAfterFeed.status != PetStatus.sakit,
+    );
   }
 
   Future<void> onPlaySuccess() async {
