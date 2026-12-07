@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../viewmodel/achievement_view_model.dart';
+import 'achievement_view_model.dart';
 
 class AchievementScreen extends StatelessWidget {
   const AchievementScreen({super.key, required this.viewModel});

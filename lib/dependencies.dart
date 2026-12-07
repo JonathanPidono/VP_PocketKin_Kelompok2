@@ -33,11 +33,11 @@ import 'domain/usecases/pets/sleep_pet_use_case.dart';
 import 'domain/usecases/shop/buy_item_use_case.dart';
 import 'domain/usecases/shop/sell_item_use_case.dart';
 
+import 'ui/achievements/achievement_view_model.dart';
+import 'ui/expeditions/expedition_view_model.dart';
 import 'ui/pets/pet_view_model.dart';
+import 'ui/shared/status_bar_view_model.dart';
 import 'ui/shop/shop_view_model.dart';
-import 'ui/viewmodel/achievement_view_model.dart';
-import 'ui/viewmodel/expedition_view_model.dart';
-import 'ui/viewmodel/status_bar_view_model.dart';
 import 'ui/wallet/wallet_view_model.dart';
 
 class AppDependencies {

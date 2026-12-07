@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../ui/viewmodel/status_bar_view_model.dart';
-import '../ui/widget/achievements/achievement_banner.dart';
-import '../ui/widget/shared/status_app_bar.dart';
+import '../ui/achievements/widgets/achievement_banner.dart';
+import '../ui/shared/status_app_bar.dart';
+import '../ui/shared/status_bar_view_model.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({

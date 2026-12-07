@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/pet_status.dart';
-import '../viewmodel/expedition_view_model.dart';
-import '../widget/expeditions/destination_card.dart';
-import '../widget/expeditions/pending_reward_tile.dart';
-import '../widget/shared/app_snack_bar.dart';
+import '../shared/app_snack_bar.dart';
+import 'expedition_view_model.dart';
+import 'widgets/destination_card.dart';
+import 'widgets/pending_reward_tile.dart';
 
 class ExpeditionScreen extends StatefulWidget {
   const ExpeditionScreen({super.key, required this.viewModel});

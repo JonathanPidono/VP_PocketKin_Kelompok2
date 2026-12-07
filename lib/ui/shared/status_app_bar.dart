@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../viewmodel/status_bar_view_model.dart';
+import 'status_bar_view_model.dart';
 
 class StatusAppBar extends StatelessWidget implements PreferredSizeWidget {
   const StatusAppBar({

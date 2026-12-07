@@ -4,11 +4,11 @@ import 'package:provider/provider.dart';
 import 'app/app.dart';
 import 'app/app_shell.dart';
 import 'dependencies.dart';
+import 'ui/achievements/achievement_screen.dart';
+import 'ui/expeditions/expedition_screen.dart';
 import 'ui/pets/first_name_screen.dart';
 import 'ui/pets/pet_screen.dart';
 import 'ui/shop/shop_screen.dart';
-import 'ui/view/achievement_screen.dart';
-import 'ui/view/expedition_screen.dart';
 import 'ui/wallet/wallet_screen.dart';
 
 Future<void> main() async {
