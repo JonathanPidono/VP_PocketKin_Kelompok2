@@ -27,3 +27,50 @@ Author: Steve Alberto
 **Rationale:** Mengacu pada prinsip *Separation of Concerns* di *Flutter Guide to App Architecture*, aturan bisnis domain harus dipisahkan dari alur eksekusi dan tampilan UI agar perubahan kebijakan permainan bisa dilakukan di satu tempat yang jelas.
 **Rejected alternative:** Menulis angka `12` secara langsung (*hardcode*) di dalam kode perhitungan `AdvanceTimeUseCase`. Cara ini ditolak karena sulit dilacak saat pengecekan twist maupun sidang, dan rawan tidak konsisten jika angka tersebut dipakai di lebih dari satu kelas.
 **Consequences:** Perubahan TW-01 sangat rapi karena hanya mengubah satu konstanta tanpa menyentuh alur tidur atau ekspedisi. Kekurangannya, karena `GameRules` dipakai bersama untuk TW-01 dan TW-08, tim harus teliti saat merge jika mengedit baris yang berdekatan di file ini.
+
+---
+
+## ADR-4: Strategi Saldo Koin — Computed vs Stored (FR-TKO-06)
+Author: Jonathan Mathew Pidono (2086022510008)
+
+**Context:** Sesuai `FR-TKO-05`, `FR-TKO-06`, `FR-TKO-07`, `NFR-ARS-07`, `NFR-DAT-01`, dan `TC-23`, setiap perubahan koin dari modul mana pun wajib dicatat sebagai `WalletTransaction` (`hour`, `amount`, `description`), saldo koin harus **selalu** sama dengan `100 + jumlah seluruh transaksi`, saldo tidak boleh pernah negatif, dan `WalletScreen` (`UI-04`) menampilkan maksimal 20 transaksi terbaru. Kita harus memutuskan apakah saldo disimpan sebagai field terpisah atau dihitung langsung dari riwayat transaksi.
+
+**Decision:** Kami memilih strategi **computed balance** pada `LocalWalletRepository` (`lib/data/repositories/local_wallet_repository.dart`, implementasi dari kontrak `WalletRepository`). `LocalWalletRepository` hanya menyimpan seluruh daftar `WalletTransaction` ke `StorageService` (`StorageKeys.transactions`). Getter `balance` selalu menghitung `GameRules.initialCoins` (`100`) ditambah total seluruh `_transactions` menggunakan `fold`, getter `recentTransactions` mengembalikan 20 transaksi terbaru (`.reversed.take(GameRules.walletHistoryLimit)`), dan `addTransaction(...)` menolak mutasi (`return false`) jika `balance + amount < 0` (`FR-TKO-07`).
+
+**Rationale:** Mengikuti prinsip *Single Source of Truth (SSOT)* pada *Flutter Guide to App Architecture* serta enkapsulasi state pada *Repository Pattern* di Orlova, Kadah & Blasco (2024, Bab 6). Dengan menurunkan `balance` dari satu sumber data tunggal (`_transactions`), ketidaksinkronan antara angka saldo dan riwayat transaksi secara struktural mustahil terjadi.
+
+**Rejected alternative:** Menyimpan field terpisah `int _balance` di samping `List<WalletTransaction>` di `StorageService` (atau memangkas list tersimpan menjadi hanya 20 transaksi terakhir). Opsi ini ditolak karena menciptakan dua sumber kebenaran yang dapat tidak sinkron jika terjadi bug mutasi atau kegagalan tulis parsial, serta melanggar keterlacakan invarian `FR-TKO-06` (`balance == 100 + sum`).
+
+**Consequences:** Konsistensi saldo pada `TC-23` dan persistensi `NFR-DAT-01` menjadi sangat sederhana (cukup 1 key penyimpanan `StorageKeys.transactions`) dan mudah diuji lewat `FakeWalletRepository` maupun `wallet_repository_test.dart`. Konsekuensinya, perhitungan `balance` berjalan dalam kompleksitas O(n) terhadap total riwayat transaksi dan seluruh riwayat tetap disimpan di `shared_preferences`, namun biayanya sangat kecil untuk skala aplikasi virtual pet lokal.
+
+---
+
+## ADR-5: Error Handling Service, ActionResult & Guard Anti Double-Tap
+Author: Jonathan Mathew Pidono (2086022510008)
+
+**Context:** `ShopService` (`SVC-01`) mensimulasikan server lambat (1 detik) dan dapat melempar `Exception('shop_unavailable')` atau `Exception('shop_busy')`. Sementara itu, `FR-TKO-01`, `FR-TKO-03`, `FR-TKO-08`, `NFR-ARS-02`, `NFR-ARS-09`, `NFR-UX-01`, `TC-12`, `TC-13`, dan `TC-26` mewajibkan validasi lokal ditolak tanpa menghubungi server, exception tidak pernah bocor ke View, tombol nonaktif dengan indikator loading selama request, dan ketukan cepat berulang tidak mengirim pembelian ganda.
+
+**Decision:** Kami menerapkan penanganan error terstruktur tanpa `try/catch` di View melalui dua lapisan:
+1. `BuyItemUseCase` dan `SellItemUseCase` mengembalikan *sealed class* `ActionResult<T>` (`ActionSuccess` / `ActionRejected(message)`) dengan teks pesan terpusat di `AppMessages`. `BuyItemUseCase` menjalankan urutan validasi lokal `(1) Bola maksimal 1 -> (2) Koin cukup -> (3) Tas penuh` sebelum memanggil `ShopRepository.purchaseItem(...)`, menangkap kegagalan server menjadi `ActionRejected(AppMessages.shopBusy)` tanpa mengubah koin/tas/riwayat, serta menjaga flag `_isPurchasing`.
+2. `ShopViewModel` menangkap kegagalan `ShopRepository.fetchCatalog()` ke state `_catalogError` (untuk pesan error + tombol Retry di `ShopScreen`) serta menerapkan guard `_isPurchasing` / `_purchasingItemId` yang men-disable tombol Beli di `CatalogItemTile` dan langsung mengabaikan tap ganda (`if (_isPurchasing) return null`).
+
+**Rationale:** Sesuai pola *MVVM* dan pemisahan tanggung jawab pada *Flutter Guide to App Architecture* serta prinsip *explicit UI state / Result handling* pada Orlova, Kadah & Blasco (2024, Bab 4 & 6). View (`ShopScreen`) tetap murni deklaratif (`NFR-ARS-02`) dan bebas dari exception mentah (`NFR-ARS-09`).
+
+**Rejected alternative:** Menangani `try/catch` langsung di callback `onPressed` pada `ShopScreen`, atau hanya men-disable tombol di UI tanpa guard state di `ShopViewModel` dan `BuyItemUseCase`. Opsi ini ditolak karena melanggar `NFR-ARS-09` (exception sampai ke View), mencampur logika bisnis ke widget, dan masih berisiko mengirim transaksi ganda jika dua tap masuk sebelum UI sempat rebuild (`TC-26`).
+
+**Consequences:** `ShopScreen` dan `CatalogItemTile` tetap bersih, konsisten menampilkan `SnackBar` dari `ActionRejected`, dan seluruh skenario (`TC-12`, `TC-13`, `TC-14`, `TC-26`) dapat diuji deterministik di `test/shop/buy_item_use_case_test.dart` dengan `failureRate: 0` dan `1` (`NFR-TST-02`). Konsekuensinya, dibutuhkan kelas tambahan `ActionResult` dan penjagaan flag loading di ViewModel maupun UseCase.
+
+---
+
+## ADR-6: Desain Implementasi Twist TW-08 (Market Day)
+Author: Jonathan Mathew Pidono (2086022510008)
+
+**Context:** Kelompok menerima twist **TW-08 (Market day)** pada Appendix A: *"During Day 3 (Hour 48 to 71), all prices are 20% off, rounded down. The displayed price equals the price paid."* Implementasi harus menjaga `ShopService` tetap *as-is* (Section 2.3), mematuhi `NFR-ARS-05` (repository tidak boleh saling mengenal), `NFR-ARS-06` (antar-modul hanya melalui kontrak abstract), dan `NFR-ARS-10` (angka aturan terpusat di satu tempat).
+
+**Decision:** Seluruh konstanta (`marketDayStartHour = 48`, `marketDayEndHour = 71`, `marketDayDiscountPercent = 20`) dan rumus murni `GameRules.isMarketDay(hour)` serta `GameRules.discountedPrice(basePrice, hour: ...)` memakai aritmetika integer `(basePrice * (100 - 20)) ~/ 100` diletakkan di `lib/domain/rules/game_rules.dart`. `BuyItemUseCase` menerima kontrak `GameClockRepository` lewat constructor dan mengekspos `isMarketDayActive` serta `effectiveUnitPrice(Item)`. `ShopViewModel` mendengarkan `GameClockRepository` (`Listenable`) dan memanggil `displayPriceOf(item) => _buyItemUseCase.effectiveUnitPrice(item)` untuk dirender oleh `ShopScreen` dan `CatalogItemTile` (beserta banner Market Day).
+
+**Rationale:** Mengikuti prinsip *Dependency Inversion* & *Constructor Injection* pada Orlova, Kadah & Blasco (2024, Bab 7) serta aturan *Flutter Guide to App Architecture* bahwa logika lintas-repository (`Shop` + `GameClock`) berada di layer UseCase (`NFR-ARS-05`). Karena harga tampilan (`ShopViewModel.displayPriceOf`) dan harga bayar (`BuyItemUseCase.execute`) memanggil satu fungsi yang sama, syarat *displayed price equals the price paid* terjamin otomatis tanpa mengubah `ShopService`.
+
+**Rejected alternative:** (1) Mengubah `ShopService.fetchCatalog()` agar menerima parameter `hour` dan langsung mengembalikan harga diskon, atau (2) menyuntikkan `GameClockRepository` ke dalam `RemoteShopRepository`. Opsi (1) ditolak karena memodifikasi service *as-is* yang sebenarnya tidak perlu diubah dan membuat harga katalog tidak otomatis berubah ketika jam melewati Jam 48/72 tanpa reload; opsi (2) ditolak karena melanggar `NFR-ARS-05` (repository tidak boleh bergantung pada repository lain).
+
+**Consequences:** `ShopService` dan `RemoteShopRepository` tetap bersih 100%, perubahan harga dan banner Market Day otomatis aktif tepat di Jam 48–71 dan kembali normal di Jam 72 secara *real-time*, serta seluruh batas jam mudah diuji di `test/shop/market_day_twist_test.dart` memakai fake clock. Konsekuensinya, `ShopViewModel` perlu mendaftarkan dan melepas listener ke `GameClockRepository` pada `dispose()`.
