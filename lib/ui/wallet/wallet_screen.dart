@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../domain/models/wallet_transaction.dart';
 import 'wallet_view_model.dart';
 
+/// UI-04: Layar Dompet (dibuka via push -> memakai Scaffold + AppBar sendiri).
+/// Hanya mengenal 1 ViewModel (WalletViewModel) sesuai NFR-ARS-02.
 class WalletScreen extends StatelessWidget {
   const WalletScreen({
     super.key,
@@ -12,6 +14,10 @@ class WalletScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
@@ -21,59 +27,73 @@ class WalletScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Dompet'),
             actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Chip(
-                  avatar: const Icon(Icons.schedule, size: 16),
-                  label: Text('Hour ${viewModel.currentHour}'),
-                  visualDensity: VisualDensity.compact,
-                ),
+              _AppBarPill(
+                icon: Icons.schedule,
+                iconColor: colorScheme.onSurfaceVariant,
+                label: 'Hour ${viewModel.currentHour}',
+                backgroundColor: colorScheme.surfaceContainerLow,
+                borderColor: colorScheme.outlineVariant,
+                textColor: colorScheme.onSurface,
               ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Chip(
-                  avatar: const Icon(
-                    Icons.monetization_on,
-                    size: 16,
-                    color: Colors.amber,
-                  ),
-                  label: Text('${viewModel.balance}'),
-                  visualDensity: VisualDensity.compact,
-                ),
+              const SizedBox(width: 8),
+              _AppBarPill(
+                icon: Icons.monetization_on,
+                iconColor: Colors.orange.shade700,
+                label: '${viewModel.balance}',
+                backgroundColor: Colors.orange.shade50,
+                borderColor: Colors.orange.shade200,
+                textColor: Colors.orange.shade900,
               ),
+              const SizedBox(width: 12),
             ],
           ),
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          body: ListView(
+            padding: const EdgeInsets.all(16),
             children: [
-              _BalanceCard(
+              _BalanceSummaryCard(
                 balance: viewModel.balance,
                 shownCount: transactions.length,
                 maxCount: viewModel.maxDisplayedTransactions,
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Text(
-                  'Riwayat Transaksi Terbaru',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+              const SizedBox(height: 16),
+              Text(
+                'Riwayat Transaksi Terbaru',
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              Expanded(
+              const SizedBox(height: 10),
+              Card(
+                elevation: 0,
+                color: colorScheme.surfaceContainerLowest,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: colorScheme.outlineVariant),
+                ),
                 child: transactions.isEmpty
-                    ? const Center(
+                    ? Padding(
+                        padding: const EdgeInsets.all(20),
                         child: Text(
                           'Belum ada transaksi.',
-                          style: TextStyle(color: Colors.grey),
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        itemCount: transactions.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (context, index) => _TransactionTile(
-                          transaction: transactions[index],
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < transactions.length; i++) ...[
+                              _TransactionRow(transaction: transactions[i]),
+                              if (i < transactions.length - 1)
+                                const Divider(height: 16),
+                            ],
+                          ],
                         ),
                       ),
               ),
@@ -85,8 +105,54 @@ class WalletScreen extends StatelessWidget {
   }
 }
 
-class _BalanceCard extends StatelessWidget {
-  const _BalanceCard({
+class _AppBarPill extends StatelessWidget {
+  const _AppBarPill({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.backgroundColor,
+    required this.borderColor,
+    required this.textColor,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: iconColor),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: textColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BalanceSummaryCard extends StatelessWidget {
+  const _BalanceSummaryCard({
     required this.balance,
     required this.shownCount,
     required this.maxCount,
@@ -98,46 +164,53 @@ class _BalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
 
     return Card(
-      margin: const EdgeInsets.all(16),
+      elevation: 0,
       color: colorScheme.primaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.primary, width: 1.5),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Saldo Saat Ini',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: colorScheme.onPrimaryContainer,
-                  ),
+              'Saldo Koin',
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onPrimaryContainer,
+              ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.monetization_on,
                   size: 32,
-                  color: Colors.amber,
+                  color: Colors.orange.shade800,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Text(
                   '$balance Koin',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onPrimaryContainer,
-                      ),
+                  style: textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.onPrimaryContainer,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               'Menampilkan $shownCount transaksi terbaru (maks. $maxCount)',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onPrimaryContainer,
-                  ),
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onPrimaryContainer,
+              ),
             ),
           ],
         ),
@@ -146,38 +219,77 @@ class _BalanceCard extends StatelessWidget {
   }
 }
 
-class _TransactionTile extends StatelessWidget {
-  const _TransactionTile({required this.transaction});
+class _TransactionRow extends StatelessWidget {
+  const _TransactionRow({required this.transaction});
 
   final WalletTransaction transaction;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
     final isPositive = transaction.amount >= 0;
     final amountText = isPositive
         ? '+${transaction.amount}'
         : '${transaction.amount}';
-    final amountColor = isPositive ? Colors.green.shade700 : Colors.red.shade700;
+    final pillBg = isPositive ? Colors.green.shade50 : Colors.red.shade50;
+    final pillFg = isPositive ? Colors.green.shade900 : Colors.red.shade900;
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(vertical: 4),
-      leading: CircleAvatar(
-        backgroundColor: amountColor.withValues(alpha: 0.12),
-        child: Icon(
-          isPositive ? Icons.arrow_downward : Icons.arrow_upward,
-          color: amountColor,
-          size: 18,
-        ),
-      ),
-      title: Text(transaction.description),
-      subtitle: Text('Hour ${transaction.hour}'),
-      trailing: Text(
-        amountText,
-        style: TextStyle(
-          fontWeight: FontWeight.bold,
-          fontSize: 16,
-          color: amountColor,
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: pillBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              isPositive ? Icons.arrow_downward : Icons.arrow_upward,
+              color: pillFg,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  transaction.description,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Hour ${transaction.hour}',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: pillBg,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              amountText,
+              style: textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: pillFg,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
