@@ -48,7 +48,8 @@ void main() {
 
       final pet = petRepo.activePet!;
       expect(clockRepo.currentHour, 3);
-      expect(pet.hunger, 50);
+      // expect(pet.hunger, 50);
+      expect(pet.hunger, 56);
       expect(pet.happiness, 65);
       expect(pet.energy, 65);
       expect(pet.ageHours, 3);

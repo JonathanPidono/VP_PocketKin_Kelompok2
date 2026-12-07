@@ -14,7 +14,7 @@ abstract final class GameRules {
   static const int skipHours = 1;
   static const int sleepHours = 3;
   static const int dailyAllowanceCoins = 20;
-  static const int homeHungerPerHour = 10;
+  static const int homeHungerPerHour = 12;
   static const int homeHappinessPerHour = -5;
   static const int homeEnergyPerHour = -5;
   static const int sleepEnergyPerHour = 20;
