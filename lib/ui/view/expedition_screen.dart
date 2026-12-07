@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../viewmodel/expedition_view_model.dart';
 import '../widget/expeditions/destination_card.dart';
 import '../widget/expeditions/pending_reward_tile.dart';
+import '../widget/shared/app_snack_bar.dart';
 
 class ExpeditionScreen extends StatefulWidget {
   const ExpeditionScreen({super.key, required this.viewModel});
@@ -34,15 +35,7 @@ class _ExpeditionScreenState extends State<ExpeditionScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(message),
-            backgroundColor:
-                isError ? Theme.of(context).colorScheme.error : null,
-          ),
-        );
+      AppSnackBar.show(context, message, isError: isError);
     });
   }
 
