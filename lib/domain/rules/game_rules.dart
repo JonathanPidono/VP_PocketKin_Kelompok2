@@ -73,6 +73,16 @@ abstract final class GameRules {
   static const int rewardTumbuhDewasa = 40;
   static const int rewardJuragan = 20;
 
-  static int sellPriceOf(int purchasePrice) =>
-      (purchasePrice * sellPriceRate).floor();
+  static int sellPriceOf(int purchasePrice) => (purchasePrice * sellPriceRate).floor();
+
+  static const int marketDayStartHour = 48;
+  static const int marketDayEndHour = 71;
+  static const int marketDayDiscountPercent = 20;
+
+  static bool isMarketDay(int hour) => hour >= marketDayStartHour && hour <= marketDayEndHour;
+
+  static int discountedPrice(int basePrice, {required int hour}) {
+    if (!isMarketDay(hour)) return basePrice;
+    return (basePrice * (100 - marketDayDiscountPercent)) ~/ 100;
+  }
 }

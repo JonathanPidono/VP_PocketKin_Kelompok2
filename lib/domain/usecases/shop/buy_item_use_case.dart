@@ -24,7 +24,9 @@ class BuyItemUseCase {
 
   bool get isPurchasing => _isPurchasing;
 
-  int effectiveUnitPrice(Item item) => item.price;
+  bool get isMarketDayActive => GameRules.isMarketDay(_gameClockRepository.currentHour);
+
+  int effectiveUnitPrice(Item item) => GameRules.discountedPrice(item.price, hour: _gameClockRepository.currentHour,);
 
   Future<ActionResult<void>> execute({
     required Item item,

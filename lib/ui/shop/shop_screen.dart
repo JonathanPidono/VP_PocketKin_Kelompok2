@@ -59,6 +59,30 @@ class _ShopScreenState extends State<ShopScreen> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (vm.isMarketDayActive) ...[
+              Card(
+                color: Colors.green.shade50,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Icon(Icons.local_offer, color: Colors.green.shade700),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Market Day (Hari 3)! Semua harga diskon 20%.',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.green.shade800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Text(
               'Katalog Toko',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(

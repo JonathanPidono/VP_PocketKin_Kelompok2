@@ -57,6 +57,8 @@ class ShopViewModel extends ChangeNotifier {
   int get minBuyQuantity => GameRules.minBuyQuantity;
   int get maxBuyQuantity => GameRules.maxBuyQuantity;
 
+  bool get isMarketDayActive => _buyItemUseCase.isMarketDayActive;
+
   int displayPriceOf(Item item) => _buyItemUseCase.effectiveUnitPrice(item);
   int sellPriceOf(Item item) => GameRules.sellPriceOf(item.price);
 
