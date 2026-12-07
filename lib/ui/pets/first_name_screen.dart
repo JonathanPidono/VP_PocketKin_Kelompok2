@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/rules/game_rules.dart';
-import '../viewmodel/pet_view_model.dart';
+import 'pet_view_model.dart';
 
 class FirstNameScreen extends StatefulWidget {
   const FirstNameScreen({

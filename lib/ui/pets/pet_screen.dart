@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../domain/models/item.dart';
 import '../../domain/rules/game_rules.dart';
-import '../viewmodel/pet_view_model.dart';
-import '../widget/pets/pet_selector.dart';
-import '../widget/pets/pet_status_card.dart';
+import 'pet_view_model.dart';
+import 'widgets/pet_selector.dart';
+import 'widgets/pet_status_card.dart';
 
 class PetScreen extends StatefulWidget {
   const PetScreen({
