@@ -1,17 +1,29 @@
-# pocketkin
+# PocketKin — Kelompok 2
 
-A new Flutter project.
+## Anggota Kelompok 2
+- Jonathan Mathew Pidono — `2086022510008`
+- Steve Alberto Auwinardi — `2086022510006`
+- Steven Wijaya — `2086022510021`
 
-## Getting Started
+## Pemilik Modul
+- **Modul A (Pets & Time):** Steve Alberto Auwinardi (`2086022510006`)
+- **Modul B (Shop & Wallet):** Jonathan Mathew Pidono (`2086022510008`)
+- **Modul C (Expeditions & Achievements):** Steven Wijaya (`2086022510021`)
 
-This project is a starting point for a Flutter application.
+## Twist
+- **TW-01:** Greedy cat. Pets at home gain Hunger +12 per hour instead of +10. *(Modul A)*
+- **TW-08:** Market day. During Day 3 (Hour 48 to 71), all prices are 20% off, rounded down. The displayed price equals the price paid. *(Modul B)*
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Cara Menjalankan Aplikasi
+1. Install seluruh dependency:
+   ```bash
+   flutter pub get
+   ```
+2. Jalankan aplikasi di emulator Android / perangkat terhubung:
+   ```bash
+   flutter run
+   ```
+   Atau jalankan di Chrome (Web):
+   ```bash
+   flutter run -d chrome
+   ```
