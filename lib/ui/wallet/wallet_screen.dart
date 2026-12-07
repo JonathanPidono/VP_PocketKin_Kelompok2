@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../domain/models/wallet_transaction.dart';
-import '../viewmodel/wallet_view_model.dart';
+import 'wallet_view_model.dart';
 
 class WalletScreen extends StatelessWidget {
   const WalletScreen({
