@@ -7,6 +7,7 @@ import '../../models/pending_reward.dart';
 import '../../results/action_result.dart';
 import '../../rules/game_rules.dart';
 import '../../rules/messages.dart';
+import 'achievement_tracker.dart';
 
 class ClaimRewardOutcome {
   const ClaimRewardOutcome({
@@ -26,12 +27,14 @@ class ClaimRewardUseCase {
     required this._walletRepository,
     required this._inventoryRepository,
     required this._clockRepository,
+    required this._achievementTracker,
   });
 
   final ExpeditionRepository _expeditionRepository;
   final WalletRepository _walletRepository;
   final InventoryRepository _inventoryRepository;
   final GameClockRepository _clockRepository;
+  final AchievementTracker _achievementTracker;
 
   Future<ActionResult<ClaimRewardOutcome>> call(
     PendingReward pendingReward,
@@ -82,6 +85,7 @@ class ClaimRewardUseCase {
     }
 
     await _expeditionRepository.markRewardClaimed(pendingReward.id);
+    await _achievementTracker.onExpeditionRewardClaimed();
 
     return ActionSuccess(
       ClaimRewardOutcome(
