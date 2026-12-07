@@ -20,7 +20,7 @@ class PiaraKuApp extends StatelessWidget {
       title: 'PiaraKu',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        colorSchemeSeed: Colors.orange,
         useMaterial3: true,
       ),
       home: ListenableBuilder(

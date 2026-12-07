@@ -39,18 +39,7 @@ class _AppShellState extends State<AppShell> {
   void _openWallet() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => Scaffold(
-          appBar: StatusAppBar(
-            viewModel: widget.statusBarViewModel,
-            title: 'Dompet',
-          ),
-          body: Column(
-            children: [
-              _AchievementBannerSlot(viewModel: widget.statusBarViewModel),
-              Expanded(child: widget.walletScreenBuilder(context)),
-            ],
-          ),
-        ),
+        builder: widget.walletScreenBuilder,
       ),
     );
   }

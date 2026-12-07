@@ -14,6 +14,7 @@ class AchievementScreen extends StatelessWidget {
       builder: (context, _) {
         final achievements = viewModel.achievements;
         final theme = Theme.of(context);
+        final colorScheme = theme.colorScheme;
 
         return ListView(
           padding: const EdgeInsets.all(16),
@@ -22,16 +23,27 @@ class AchievementScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Pencapaian',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                  'Daftar Pencapaian',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                Chip(
-                  label: Text(
-                    '${viewModel.unlockedCount}/${viewModel.totalCount} Terbuka',
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
                   ),
-                  visualDensity: VisualDensity.compact,
+                  decoration: BoxDecoration(
+                    color: Colors.orange.shade50,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '${viewModel.unlockedCount}/${viewModel.totalCount} Terbuka',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Colors.orange.shade900,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -39,46 +51,111 @@ class AchievementScreen extends StatelessWidget {
             ...achievements.map((achievement) {
               final unlocked = achievement.isUnlocked;
               return Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: unlocked
-                        ? theme.colorScheme.primaryContainer
-                        : theme.colorScheme.surfaceContainerHighest,
-                    child: Icon(
-                      unlocked ? Icons.emoji_events : Icons.lock_outline,
-                      color: unlocked
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  title: Text(
-                    achievement.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Column(
+                elevation: 0,
+                margin: const EdgeInsets.only(bottom: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: colorScheme.outlineVariant),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 2),
-                      Text(achievement.description),
-                      const SizedBox(height: 4),
-                      Text(
-                        unlocked
-                            ? 'Terbuka pada Jam ${achievement.unlockedAtHour}'
-                            : 'Terkunci',
-                        style: theme.textTheme.bodySmall?.copyWith(
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
                           color: unlocked
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.onSurfaceVariant,
-                          fontWeight:
-                              unlocked ? FontWeight.w600 : FontWeight.normal,
+                              ? Colors.green.shade50
+                              : colorScheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: unlocked
+                                ? Colors.green.shade200
+                                : colorScheme.outlineVariant,
+                          ),
+                        ),
+                        child: Icon(
+                          unlocked ? Icons.emoji_events : Icons.lock_outline,
+                          color: unlocked
+                              ? Colors.green.shade800
+                              : colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    achievement.name,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: unlocked
+                                        ? Colors.green.shade50
+                                        : colorScheme.surfaceContainerLow,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    '+${achievement.rewardCoins}',
+                                    style:
+                                        theme.textTheme.labelMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: unlocked
+                                          ? Colors.green.shade800
+                                          : colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              achievement.description,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: unlocked
+                                    ? Colors.green.shade50
+                                    : colorScheme.surfaceContainerLow,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                unlocked
+                                    ? 'Terbuka pada Jam ${achievement.unlockedAtHour}'
+                                    : 'Terkunci',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: unlocked
+                                      ? Colors.green.shade900
+                                      : colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
-                  ),
-                  trailing: Chip(
-                    label: Text('+${achievement.rewardCoins}'),
-                    visualDensity: VisualDensity.compact,
                   ),
                 ),
               );

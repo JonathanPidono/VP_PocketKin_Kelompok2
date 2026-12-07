@@ -16,15 +16,20 @@ class AchievementBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      elevation: 4,
-      color: theme.colorScheme.primaryContainer,
-      child: Padding(
+      elevation: 0,
+      color: Colors.green.shade50,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: Colors.green.shade200),
+          ),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
             Icon(
               Icons.emoji_events,
-              color: theme.colorScheme.primary,
+              color: Colors.green.shade800,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -35,14 +40,14 @@ class AchievementBanner extends StatelessWidget {
                   Text(
                     'Pencapaian Terbuka: ${achievement.name}',
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.green.shade900,
                     ),
                   ),
                   Text(
                     '+${achievement.rewardCoins} koin (Jam ${achievement.unlockedAtHour})',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onPrimaryContainer,
+                      color: Colors.green.shade800,
                     ),
                   ),
                 ],
@@ -50,7 +55,7 @@ class AchievementBanner extends StatelessWidget {
             ),
             IconButton(
               onPressed: onDismiss,
-              icon: const Icon(Icons.close),
+              icon: Icon(Icons.close, color: Colors.green.shade900),
               tooltip: 'Tutup',
             ),
           ],
