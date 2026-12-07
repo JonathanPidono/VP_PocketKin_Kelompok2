@@ -1,11 +1,29 @@
 Architecture Decision Records (ADR)
 
-## ADR-1: <decision title>
-Author: <name>
-**Context:** What is being decided? Which data or requirements are involved
-(cite FR/NFR codes)?
-**Decision:** What was chosen? Name the classes.
-**Rationale:** At least one rule from the readings (Flutter docs or the
-book).
-**Rejected alternative:** One other option and why it was not chosen.
-**Consequences:** What does it cost, and what becomes easier or harder?
+## ADR-1: Pemisahan Kontrak Antar-Modul Menggunakan Abstract Repository, `ActionResult`, dan `Provider`
+Author: Steve Alberto
+**Context:** Aplikasi PiaraKu dikerjakan paralel oleh tiga anggota di branch berbeda (`modul-a`, `modul-b`, `modul-c`). Padahal fitur di Modul A (`UI-01`, `UI-02`, serta fitur adopsi, perawatan, dan waktu `[isi kode FR]`) butuh membaca saldo koin, stok item tas, dan status ekspedisi dari modul lain, sambil tetap mengikuti arsitektur MVVM murni (`NFR-ARS-02`). Kalau antar-modul langsung saling memanggil class implementasi, pengerjaan bakal saling tunggu dan rawan bentrok saat merge.
+**Decision:** Sebelum coding paralel dimulai, seluruh kontrak bersama disepakati di branch `main`. Kontrak ini terdiri dari interface abstract repository berbasis `ChangeNotifier` (`PetRepository`, `GameClockRepository`, `WalletRepository`, `InventoryRepository`, `ExpeditionRepository`, `AchievementRepository`), model domain (`Pet`, `Item`, `InventoryEntry`, `Expedition`, `Achievement`), standar hasil aksi `ActionResult` dan pesan `AppMessages`, serta pemakaian widget bersama (`StatBar`, `AppSnackBar`) dari modul shared. Semua implementasi konkret (`LocalPetRepository`, `LocalGameClockRepository`, `LocalWalletRepository`, `LocalInventoryRepository`, `AppExpeditionRepository`, `LocalAchievementRepository`, `RemoteShopRepository`) dan service (`StorageService`, `ShopService`, `ExpeditionService`) dirakit di satu file `lib/dependencies.dart` memakai `Provider`, sementara `FirstNameScreen` dan `PetScreen` hanya terhubung ke `PetViewModel`.
+**Rationale:** Mengacu pada *Flutter Guide to App Architecture* (*Separation of Concerns* dan *Repository Pattern*), lapisan UI dan ViewModel sebaiknya hanya bergantung pada kontrak abstrak repository sebagai *Single Source of Truth* (SSOT), bukan langsung ke detail penyimpanan lokal (`SharedPreferences`) atau implementasi modul lain.
+**Rejected alternative:** Mengakses `StorageService` atau `Local*Repository` secara langsung dari ViewModel dan antar-modul, atau memakai state management seperti BLoC. Cara ini ditolak karena bikin kode antar-anggota saling terikat (*tight coupling*), susah dites terpisah, dan tidak sesuai dengan pendekatan MVVM murni berbasis `ChangeNotifier` yang dipakai di kelas.
+**Consequences:** Tiap anggota bisa mengerjakan modulnya masing-masing secara paralel dan menggabungkannya di `lib/dependencies.dart` dengan konflik minimal. Kekurangannya, jumlah file interface di awal jadi lebih banyak dan kalau ada perubahan parameter di kontrak tengah jalan harus langsung dikabari ke anggota lain.
+
+---
+
+## ADR-2: Perhitungan Otomatis Status dan Tahap pada Model `Pet` serta Pemusatan Alur Waktu di `AdvanceTimeUseCase`
+Author: Steve Alberto
+**Context:** Setiap peliharaan punya tahap tumbuh (`PetStage`: Bayi, Remaja, Dewasa) dan kondisi status (`PetStatus`: Sehat, Lapar, Lelah, Sakit) yang nilainya bergantung pada kombinasi `ageHours`, `carePoints`, `hunger`, `happiness`, dan `energy` (`[isi kode FR]`). Selain itu, waktu permainan bisa bertambah dari dua aksi berbeda (*Skip 1 Jam* dan *Tidur +3 Jam*), dan tiap pertambahan jam harus menghitung ulang stat pet di rumah, pet yang sedang ekspedisi, bonus koin harian (*daily allowance*), serta mengecek ekspedisi yang selesai.
+**Decision:** Pertama, `stage` dan `status` dibuat sebagai *derived getter* di dalam class `Pet` yang langsung menghitung nilai dari atribut mentah menggunakan batas angka di `GameRules`, sehingga tidak disimpan sebagai field terpisah di `StorageService`. Kedua, seluruh alur pertambahan jam dipusatkan ke satu kelas `AdvanceTimeUseCase` (6 langkah berurutan). Aksi `SleepPetUseCase` tidak mengubah jam atau stat pet lain secara langsung, melainkan memanggil `AdvanceTimeUseCase` untuk maju 3 jam (`GameRules.sleepHours`), sementara aksi lainnya dipecah ke `FeedPetUseCase`, `PlayPetUseCase`, dan `AdoptPetUseCase`.
+**Rationale:** Mengacu pada prinsip *Single Source of Truth* dan *Domain Layer (Use Cases)* di *Flutter Guide to App Architecture*, data turunan sebaiknya dihitung dari satu sumber utama agar tidak pernah bentrok, dan logika bisnis yang melibatkan beberapa repository sekaligus perlu dipisahkan ke UseCase agar `PetViewModel` tetap fokus mengatur state tampilan.
+**Rejected alternative:** Menyimpan field `stage` dan `status` langsung di penyimpanan lokal serta menulis ulang logika tambah jam di `SleepPetUseCase` maupun `PetViewModel`. Opsi ini ditolak karena rawan data tidak sinkron (misalnya `hunger` sudah 85 tapi `status` lupa diubah jadi `Sakit`) dan membuat kode perhitungan waktu berulang di banyak tempat.
+**Consequences:** Status dan tahap pertumbuhan peliharaan selalu akurat mengikuti atribut terbarunya, dan kalau ada bug di perhitungan jam cukup diperbaiki di `AdvanceTimeUseCase`. Konsekuensinya, `AdvanceTimeUseCase` butuh empat repository sekaligus (`PetRepository`, `GameClockRepository`, `WalletRepository`, `ExpeditionRepository`), sehingga di `lib/dependencies.dart` semua repository harus memakai satu instance yang sama.
+
+---
+
+## ADR-3: Pemusatan Konstanta Aturan Permainan di `GameRules` untuk Twist TW-01 (Greedy Cat)
+Author: Steve Alberto
+**Context:** Pada tahap twist, kelompok mendapatkan **TW-01 (Greedy Cat)** yang menaikkan rasa lapar peliharaan saat di rumah dari `+10` menjadi `+12` per jam (`TW-01`, `[isi kode FR]`), tanpa mengubah laju lapar saat tidur (`+5/jam`) maupun saat ekspedisi (`+5/jam`). Di saat yang sama, file aturan permainan juga dipakai oleh Modul B untuk menerapkan twist **TW-08 (Market Day)**.
+**Decision:** Semua angka aturan permainan dikumpulkan sebagai konstanta `static const` di kelas `GameRules` (`lib/domain/rules/game_rules.dart`). Untuk memenuhi TW-01, cukup satu konstanta `GameRules.homeHungerPerHour` yang diubah dari `10` menjadi `12`, lalu dibaca langsung oleh `AdvanceTimeUseCase` tanpa menaruh angka mentah di dalam UseCase maupun `PetViewModel`.
+**Rationale:** Mengacu pada prinsip *Separation of Concerns* di *Flutter Guide to App Architecture*, aturan bisnis domain harus dipisahkan dari alur eksekusi dan tampilan UI agar perubahan kebijakan permainan bisa dilakukan di satu tempat yang jelas.
+**Rejected alternative:** Menulis angka `12` secara langsung (*hardcode*) di dalam kode perhitungan `AdvanceTimeUseCase`. Cara ini ditolak karena sulit dilacak saat pengecekan twist maupun sidang, dan rawan tidak konsisten jika angka tersebut dipakai di lebih dari satu kelas.
+**Consequences:** Perubahan TW-01 sangat rapi karena hanya mengubah satu konstanta tanpa menyentuh alur tidur atau ekspedisi. Kekurangannya, karena `GameRules` dipakai bersama untuk TW-01 dan TW-08, tim harus teliti saat merge jika mengedit baris yang berdekatan di file ini.
