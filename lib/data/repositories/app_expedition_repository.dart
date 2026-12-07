@@ -4,7 +4,7 @@ import '../../domain/models/destination.dart';
 import '../../domain/models/expedition.dart';
 import '../../domain/models/pending_reward.dart';
 import '../services/expedition_service.dart';
-import '../services/strorage_service.dart';
+import '../services/storage_service.dart';
 import 'expedition_repository.dart';
 
 class AppExpeditionRepository extends ChangeNotifier implements ExpeditionRepository {

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../domain/models/achievement.dart';
-import '../services/strorage_service.dart';
+import '../services/storage_service.dart';
 import 'achievement_repository.dart';
 
 class LocalAchievementRepository extends ChangeNotifier
