@@ -57,6 +57,34 @@ void main() {
       expect(pet.stage, PetStage.bayi);
     });
 
+    test('TW-01 Greedy Cat: hanya pet di rumah +12 Hunger, tidur & ekspedisi tetap +5',
+      () async {
+    final petRepo = FakePetRepository(
+      initialPets: [
+        Pet.initial(id: 'p1', name: 'Mochi'), 
+        Pet.initial(id: 'p2', name: 'Snowy'),
+        Pet.initial(id: 'p3', name: 'Ciko'),  
+      ],
+    );
+    final clockRepo = FakeGameClockRepository();
+    final walletRepo = _FakeWalletRepository();
+    final expeditionRepo = _FakeExpeditionRepository()
+      ..petIdsOnExpedition.add('p3');
+
+    final useCase = AdvanceTimeUseCase(
+      petRepository: petRepo,
+      clockRepository: clockRepo,
+      walletRepository: walletRepo,
+      expeditionRepository: expeditionRepo,
+    );
+
+    await useCase.execute(hours: 1, sleepingPetId: 'p2');
+
+    expect(petRepo.findById('p1')!.hunger, 32); 
+    expect(petRepo.findById('p2')!.hunger, 25); 
+    expect(petRepo.findById('p3')!.hunger, 25); 
+  });
+
     test('TC-08: Tidur di Jam 22 memajukan ke Jam 25 & catat Uang saku di Jam 24',
         () async {
       final petRepo = FakePetRepository(
