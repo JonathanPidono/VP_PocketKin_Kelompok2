@@ -9,8 +9,8 @@ import '../../domain/models/pending_reward.dart';
 import '../../domain/models/pet.dart';
 import '../../domain/results/action_result.dart';
 import '../../domain/rules/messages.dart';
-import '../../domain/usecases/expedition/claim_reward.dart';
-import '../../domain/usecases/expedition/start_expedition.dart';
+import '../../domain/usecases/expedition/claim_reward_use_case.dart';
+import '../../domain/usecases/expedition/start_expedition_use_case.dart';
 
 class ExpeditionViewModel extends ChangeNotifier {
   ExpeditionViewModel({

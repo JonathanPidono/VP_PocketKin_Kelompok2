@@ -23,8 +23,8 @@ import 'data/repositories/shop_repository.dart';
 import 'data/repositories/wallet_repository.dart';
 
 import 'domain/usecases/expedition/achievement_tracker.dart';
-import 'domain/usecases/expedition/claim_reward.dart';
-import 'domain/usecases/expedition/start_expedition.dart';
+import 'domain/usecases/expedition/claim_reward_use_case.dart';
+import 'domain/usecases/expedition/start_expedition_use_case.dart';
 import 'domain/usecases/pets/adopt_pet_use_case.dart';
 import 'domain/usecases/pets/advance_time_use_case.dart';
 import 'domain/usecases/pets/feed_pet_use_case.dart';
