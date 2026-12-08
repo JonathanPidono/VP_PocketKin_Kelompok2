@@ -89,7 +89,7 @@ class _FirstNameScreenState extends State<FirstNameScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Selamat Datang di PiaraKu',
+                        'Selamat Datang di PocketKin',
                         textAlign: TextAlign.center,
                         style: textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w700,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class PiaraKuApp extends StatelessWidget {
-  const PiaraKuApp({
+class PocketkinApp extends StatelessWidget {
+  const PocketkinApp({
     super.key,
     required this.petListenable,
     required this.hasInitializedFirstPet,

@@ -2,15 +2,15 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract final class StorageKeys {
-  static const String pets = 'piaraku_pets';
-  static const String activePetId = 'piaraku_active_pet_id';
-  static const String currentHour = 'piaraku_current_hour';
-  static const String transactions = 'piaraku_transactions';
-  static const String inventory = 'piaraku_inventory';
-  static const String activeExpeditions = 'piaraku_active_expeditions';
-  static const String pendingRewards = 'piaraku_pending_rewards';
-  static const String claimedExpeditionCount = 'piaraku_claimed_expeditions';
-  static const String achievements = 'piaraku_achievements';
+  static const String pets = 'pocketkin_pets';
+  static const String activePetId = 'pocketkin_active_pet_id';
+  static const String currentHour = 'pocketkin_current_hour';
+  static const String transactions = 'pocketkin_transactions';
+  static const String inventory = 'pocketkin_inventory';
+  static const String activeExpeditions = 'pocketkin_active_expeditions';
+  static const String pendingRewards = 'ppocketkin_pending_rewards';
+  static const String claimedExpeditionCount = 'pocketkin_claimed_expeditions';
+  static const String achievements = 'pocketkin_achievements';
 }
 
 class StorageService {
