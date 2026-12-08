@@ -18,7 +18,7 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: dependencies.toProviders(),
-      child: PiaraKuApp(
+      child: PocketkinApp(
         petListenable: dependencies.petViewModel,
         hasInitializedFirstPet: () =>
             dependencies.petViewModel.hasInitializedFirstPet,

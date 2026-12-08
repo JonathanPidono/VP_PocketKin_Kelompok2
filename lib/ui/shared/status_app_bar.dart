@@ -6,7 +6,7 @@ class StatusAppBar extends StatelessWidget implements PreferredSizeWidget {
   const StatusAppBar({
     super.key,
     required this.viewModel,
-    this.title = 'PiaraKu',
+    this.title = 'PocketKin',
     this.onWalletTap,
   });
 
