@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../../domain/models/wallet_transaction.dart';
 import 'wallet_view_model.dart';
 
-/// UI-04: Layar Dompet (dibuka via push -> memakai Scaffold + AppBar sendiri).
-/// Hanya mengenal 1 ViewModel (WalletViewModel) sesuai NFR-ARS-02.
 class WalletScreen extends StatelessWidget {
   const WalletScreen({
     super.key,
@@ -65,7 +63,6 @@ class WalletScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Card(
                 elevation: 0,
-                color: colorScheme.surfaceContainerLowest,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(color: colorScheme.outlineVariant),
@@ -266,7 +263,7 @@ class _TransactionRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Hour ${transaction.hour}',
+                  'Jam ${transaction.hour}',
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

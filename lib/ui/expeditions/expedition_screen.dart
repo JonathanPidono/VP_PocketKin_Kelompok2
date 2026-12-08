@@ -179,7 +179,7 @@ class _ExpeditionScreenState extends State<ExpeditionScreen> {
                       FilledButton.icon(
                         onPressed: vm.loadDestinations,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Coba Lagi'),
+                        label: const Text('Retry'),
                       ),
                     ],
                   ),

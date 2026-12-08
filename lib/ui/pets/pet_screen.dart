@@ -6,6 +6,7 @@ import '../../domain/rules/game_rules.dart';
 import 'pet_view_model.dart';
 import 'widgets/pet_selector.dart';
 import 'widgets/pet_status_card.dart';
+import '../shared/app_snack_bar.dart';
 
 class PetScreen extends StatefulWidget {
   const PetScreen({
@@ -51,11 +52,7 @@ class _PetScreenState extends State<PetScreen> {
     final messages = _viewModel?.consumeFeedbackMessages() ?? const [];
     if (messages.isEmpty) return;
 
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    for (final message in messages) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-    }
+    AppSnackBar.show(context, messages.join('\n'), isError: true);
   }
 
   String _itemEffectLabel(Item item) => switch (item.id) {
@@ -291,7 +288,7 @@ class _AdoptPetDialogState extends State<_AdoptPetDialog> {
         children: [
           Text(
             widget.isFree
-                ? 'Gratis tanpa syarat (FR-PET-08).'
+                ? 'Gratis tanpa syarat'
                 : 'Biaya ${GameRules.adoptCostCoins} koin dan butuh minimal 1 peliharaan Remaja.',
           ),
           const SizedBox(height: 12),

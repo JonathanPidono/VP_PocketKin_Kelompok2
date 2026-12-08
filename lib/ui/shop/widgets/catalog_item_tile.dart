@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../domain/models/item.dart';
 
-/// Kartu 1 item katalog di ShopScreen (UI-03) — selaras gaya kartu Ekspedisi.
 class CatalogItemTile extends StatelessWidget {
   const CatalogItemTile({
     super.key,
@@ -53,7 +52,6 @@ class CatalogItemTile extends StatelessWidget {
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
-      color: colorScheme.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: colorScheme.outlineVariant),

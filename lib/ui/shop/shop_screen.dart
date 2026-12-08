@@ -4,9 +4,8 @@ import '../../domain/results/action_result.dart';
 import 'shop_view_model.dart';
 import 'widgets/catalog_item_tile.dart';
 import 'widgets/inventory_section.dart';
+import '../shared/app_snack_bar.dart';
 
-/// UI-03: Layar Toko & Tas (body tab di dalam AppShell, tanpa Scaffold sendiri).
-/// Hanya mengenal 1 ViewModel (ShopViewModel) sesuai NFR-ARS-02.
 class ShopScreen extends StatefulWidget {
   const ShopScreen({
     super.key,
@@ -23,17 +22,13 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   void initState() {
     super.initState();
-    // FR-TKO-01: muat katalog dari ShopService saat ShopScreen pertama dibuka.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.viewModel.loadCatalog();
     });
   }
 
   void _showSnackBar(String message) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    AppSnackBar.show(context, message, isError: true);
   }
 
   Future<void> _handleBuy(Item item) async {
@@ -96,7 +91,6 @@ class _ShopScreenState extends State<ShopScreen> {
     if (vm.isLoadingCatalog) {
       return Card(
         elevation: 0,
-        color: colorScheme.surfaceContainerLowest,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: colorScheme.outlineVariant),
@@ -122,7 +116,6 @@ class _ShopScreenState extends State<ShopScreen> {
     if (vm.catalogError != null) {
       return Card(
         elevation: 0,
-        color: colorScheme.surfaceContainerLowest,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: colorScheme.outlineVariant),
@@ -166,7 +159,6 @@ class _ShopScreenState extends State<ShopScreen> {
     if (vm.catalog.isEmpty) {
       return Card(
         elevation: 0,
-        color: colorScheme.surfaceContainerLowest,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: colorScheme.outlineVariant),

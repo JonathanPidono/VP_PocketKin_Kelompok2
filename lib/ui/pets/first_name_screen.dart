@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../domain/rules/game_rules.dart';
 import 'pet_view_model.dart';
+import '../shared/app_snack_bar.dart';
 
 class FirstNameScreen extends StatefulWidget {
   const FirstNameScreen({
@@ -45,11 +46,7 @@ class _FirstNameScreenState extends State<FirstNameScreen> {
     final messages = _viewModel?.consumeFeedbackMessages() ?? const [];
     if (messages.isEmpty) return;
 
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    for (final message in messages) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-    }
+    AppSnackBar.show(context, messages.join('\n'), isError: true);
   }
 
   Future<void> _submit() async {

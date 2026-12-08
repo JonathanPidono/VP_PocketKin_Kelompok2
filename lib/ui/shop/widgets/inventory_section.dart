@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/inventory_entry.dart';
 import '../../../domain/models/item.dart';
 
-/// Bagian Isi Tas di ShopScreen (UI-03) — selaras palet hangat Modul A & C.
 class InventorySection extends StatelessWidget {
   const InventorySection({
     super.key,
@@ -30,7 +29,6 @@ class InventorySection extends StatelessWidget {
 
     return Card(
       elevation: 0,
-      color: colorScheme.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: colorScheme.outlineVariant),
