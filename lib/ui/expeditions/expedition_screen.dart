@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/pet_status.dart';
+import '../../domain/models/pet_status.dart';
 import '../shared/app_snack_bar.dart';
 import 'expedition_view_model.dart';
 import 'widgets/destination_card.dart';

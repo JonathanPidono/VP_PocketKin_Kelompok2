@@ -28,6 +28,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
+  final Set<int> _visitedTabs = {0};
 
   static const _tabTitles = [
     'Peliharaan',
@@ -46,6 +47,13 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final tabs = [
+      widget.petsTab,
+      widget.shopTab,
+      widget.expeditionsTab,
+      widget.achievementsTab,
+    ];
+
     return Scaffold(
       appBar: StatusAppBar(
         viewModel: widget.statusBarViewModel,
@@ -59,10 +67,8 @@ class _AppShellState extends State<AppShell> {
             child: IndexedStack(
               index: _currentIndex,
               children: [
-                widget.petsTab,
-                widget.shopTab,
-                widget.expeditionsTab,
-                widget.achievementsTab,
+                for (var i = 0; i < tabs.length; i++)
+                  _visitedTabs.contains(i) ? tabs[i] : const SizedBox.shrink(),
               ],
             ),
           ),
@@ -71,7 +77,10 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) {
-          setState(() => _currentIndex = index);
+          setState(() {
+            _currentIndex = index;
+            _visitedTabs.add(index);
+          });
         },
         destinations: const [
           NavigationDestination(
