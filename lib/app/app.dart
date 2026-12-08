@@ -17,7 +17,7 @@ class PocketkinApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'PiaraKu',
+      title: 'Pocketkin',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorSchemeSeed: Colors.orange,
