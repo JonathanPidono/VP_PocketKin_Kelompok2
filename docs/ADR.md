@@ -1,7 +1,7 @@
 Architecture Decision Records (ADR)
 
 ## ADR-1: Pemisahan Kontrak Antar-Modul dengan Abstract Repository & `Provider`
-Author: Steve Alberto Auwinardi (ISI_NIM_KAMU)
+Author: Steve Alberto Auwinardi (2086022510006)
 
 **Context:** Aplikasi PiaraKu dikerjakan bareng oleh 3 anggota di branch terpisah (`modul-a`, `modul-b`, `modul-c`), tapi fiturnya saling butuh data satu sama lain. Misalnya, Modul A (`UI-01`, `UI-02`) perlu membaca saldo koin, stok item tas, dan status ekspedisi dari modul lain, sekaligus wajib mengikuti aturan MVVM murni (`NFR-ARS-02`) di mana Screen hanya boleh terhubung ke satu ViewModel. Kami perlu menentukan cara memisahkan antar-modul supaya pengerjaan paralel tidak saling tunggu dan tidak banyak bentrok saat digabung.
 
@@ -18,7 +18,7 @@ Author: Steve Alberto Auwinardi (ISI_NIM_KAMU)
 ---
 
 ## ADR-2: Status & Tahap `Pet` Dihitung Otomatis (Derived) dan Alur Waktu Terpusat di `AdvanceTimeUseCase`
-Author: Steve Alberto Auwinardi (ISI_NIM_KAMU)
+Author: Steve Alberto Auwinardi (2086022510006)
 
 **Context:** Pada Modul A (`UI-02`, `NFR-DAT-01`), setiap peliharaan punya tahap tumbuh (`PetStage`: Bayi, Remaja, Dewasa) dan status kondisi (`PetStatus`: Sehat, Lapar, Lelah, Sakit) yang bergantung pada kombinasi nilai `ageHours`, `carePoints`, `hunger`, `happiness`, dan `energy`. Selain itu, jam permainan bisa maju dari dua aksi berbeda (*Skip 1 Jam* dan *Tidur +3 Jam*), dan keduanya harus ikut menghitung perubahan stat peliharaan di rumah, peliharaan yang sedang ekspedisi, bonus koin harian (*daily allowance*), serta penyelesaian ekspedisi. Kami perlu memutuskan apakah status/tahap disimpan terpisah dan di mana logika tambah jam diletakkan.
 
@@ -35,7 +35,7 @@ Author: Steve Alberto Auwinardi (ISI_NIM_KAMU)
 ---
 
 ## ADR-3: Pemusatan Aturan Permainan di `GameRules` untuk Twist TW-01 (Greedy Cat)
-Author: Steve Alberto Auwinardi (ISI_NIM_KAMU)
+Author: Steve Alberto Auwinardi (2086022510006)
 
 **Context:** Pada tahap implementasi twist, kelompok mendapat `TW-01` (*Greedy Cat*) yang menaikkan laju rasa lapar peliharaan saat di rumah dari `+10` menjadi `+12` per jam, tanpa boleh mengubah laju lapar saat tidur (`+5/jam`) maupun saat ekspedisi (`+5/jam`). Di saat yang sama, file aturan permainan juga dipakai Modul B untuk twist `TW-08` (*Market Day*). Kami perlu memastikan perubahan angka twist tetap rapi, mudah dicek, dan tidak merusak aturan lain.
 
